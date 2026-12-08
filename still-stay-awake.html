@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<meta name="description" content="A calm, simple way to keep your screen awake.">
+<title>Still — Stay Awake</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #10131d; --surface: #191e2b; --surface-2: #22293a;
+    --text: #f3f5fb; --muted: #9ca7bb; --line: rgba(255,255,255,.09);
+    --accent: #a78bfa; --accent-2: #7c5ce7; --accent-soft: rgba(167,139,250,.14);
+    --success: #69d6ae; --danger: #ff8585; --shadow: 0 24px 70px rgba(0,0,0,.28);
+    --ring-track: rgba(255,255,255,.09);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f5fa; --surface: #fff; --surface-2: #f0f1f8;
+    --text: #202438; --muted: #69738a; --line: rgba(30,40,70,.1);
+    --accent: #7655d9; --accent-2: #6241c7; --accent-soft: rgba(118,85,217,.1);
+    --success: #168b68; --danger: #c94d5a; --shadow: 0 24px 70px rgba(45,48,80,.10);
+    --ring-track: rgba(30,40,70,.09);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% -15%, var(--accent-soft), transparent 55%),
+      var(--bg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    transition: background .3s ease, color .3s ease;
+  }
+  button, input { font: inherit; }
+  button { color: inherit; }
+  .shell { width: min(100% - 36px, 1040px); margin: 0 auto; padding: 28px 0 36px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .brand { display:flex; align-items:center; gap:11px; font-size:19px; font-weight:750; letter-spacing:-.04em; }
+  .brand-mark {
+    width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--accent),var(--accent-2));
+    box-shadow:0 7px 20px var(--accent-soft);
+  }
+  .brand-mark svg { width:19px;height:19px; }
+  .header-actions { display:flex; gap:9px; }
+  .icon-btn {
+    width:40px;height:40px;border:1px solid var(--line);border-radius:13px;
+    background:var(--surface);display:grid;place-items:center;cursor:pointer;
+    transition:transform .2s,border-color .2s,background .2s;
+  }
+  .icon-btn:hover { transform:translateY(-2px);border-color:var(--accent); }
+  .icon-btn svg { width:18px;height:18px; }
+  main { padding:58px 0 0; }
+  .intro { text-align:center; margin-bottom:30px; animation:rise .65s both; }
+  .eyebrow { color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase; }
+  h1 { margin:10px 0 9px;font-size:clamp(34px,6vw,52px);letter-spacing:-.06em;line-height:1.04; }
+  .intro p { margin:0;color:var(--muted);font-size:15px; }
+  .app-card {
+    width:min(100%,650px);margin:0 auto;padding:30px 34px 26px;
+    border:1px solid var(--line);border-radius:28px;background:var(--surface);
+    box-shadow:var(--shadow);animation:rise .75s .08s both;
+  }
+  .duration-label { text-align:center;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase; }
+  .presets { display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:15px 0 24px; }
+  .chip {
+    border:1px solid var(--line);background:var(--surface-2);border-radius:999px;
+    padding:9px 16px;font-size:13px;font-weight:650;cursor:pointer;transition:all .2s;
+  }
+  .chip:hover { border-color:var(--accent);transform:translateY(-1px); }
+  .chip.active { background:var(--accent-soft);border-color:var(--accent);color:var(--accent); }
+  .dial-wrap { display:grid;place-items:center;margin:0 auto 17px; }
+  .dial {
+    width:252px;height:252px;border-radius:50%;display:grid;place-items:center;position:relative;
+    background:conic-gradient(var(--accent) var(--progress,0%),var(--ring-track) 0);
+    transition:background .25s;
+    filter:drop-shadow(0 12px 26px var(--accent-soft));
+  }
+  .dial::before { content:"";position:absolute;inset:9px;border-radius:50%;background:var(--surface); }
+  .dial-content { z-index:1;text-align:center; }
+  .time { font-size:45px;line-height:1.05;font-weight:750;letter-spacing:-.06em;font-variant-numeric:tabular-nums; }
+  .state { margin-top:9px;color:var(--muted);font-size:13px; }
+  .state .dot { display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin:0 6px 1px 0; }
+  .state.running .dot { background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 15%,transparent); }
+  .primary {
+    min-width:190px;border:0;border-radius:15px;padding:15px 25px;
+    color:#fff;background:linear-gradient(115deg,var(--accent),var(--accent-2));
+    font-weight:750;font-size:15px;cursor:pointer;box-shadow:0 9px 24px var(--accent-soft);
+    transition:transform .2s,filter .2s,box-shadow .2s;
+  }
+  .primary:hover { transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 13px 30px var(--accent-soft); }
+  .primary:active { transform:translateY(0) scale(.98); }
+  .primary:disabled { opacity:.6;cursor:not-allowed; }
+  .action-row { display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px; }
+  .secondary {
+    border:1px solid var(--line);background:var(--surface-2);border-radius:13px;
+    padding:11px 16px;font-size:13px;font-weight:650;cursor:pointer;transition:border-color .2s;
+  }
+  .secondary:hover { border-color:var(--accent); }
+  .secondary:disabled { opacity:.45;cursor:not-allowed; }
+  .hint { min-height:18px;text-align:center;margin:15px 0 0;color:var(--muted);font-size:12px; }
+  .stats { width:min(100%,650px);margin:18px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;animation:rise .8s .15s both; }
+  .stat { border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:18px;text-align:center; }
+  .stat strong { display:block;font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums; }
+  .stat span { display:block;color:var(--muted);font-size:11px;margin-top:5px; }
+  .below { width:min(100%,650px);margin:23px auto 0;display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:12px; }
+  .sound-toggle { display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none; }
+  .switch { width:34px;height:20px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);position:relative;transition:.2s; }
+  .switch::after { content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;border-radius:50%;background:var(--muted);transition:.2s; }
+  input:checked + .switch { background:var(--accent-soft);border-color:var(--accent); }
+  input:checked + .switch::after { transform:translateX(14px);background:var(--accent); }
+  .sound-toggle input { position:absolute;opacity:0;width:1px;height:1px; }
+  footer { text-align:center;margin-top:52px;color:var(--muted);font-size:11px;line-height:1.7; }
+  .toast {
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    padding:12px 17px;border:1px solid var(--line);border-radius:13px;background:var(--surface);
+    box-shadow:var(--shadow);font-size:13px;transition:.25s;z-index:20;max-width:calc(100% - 32px);
+  }
+  .toast.show { opacity:1;transform:translate(-50%,0); }
+  dialog {
+    width:min(420px,calc(100% - 30px));border:1px solid var(--line);border-radius:23px;
+    padding:0;background:var(--surface);color:var(--text);box-shadow:var(--shadow);
+  }
+  dialog::backdrop { background:rgba(5,8,17,.62);backdrop-filter:blur(5px); }
+  .modal-head { padding:23px 24px 0;display:flex;justify-content:space-between;align-items:center; }
+  .modal-head h2 { margin:0;font-size:20px;letter-spacing:-.04em; }
+  .modal-body { padding:20px 24px 24px; }
+  .field-label { display:block;color:var(--muted);font-size:12px;font-weight:650;margin:0 0 8px; }
+  .duration-inputs { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+  .field input {
+    width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface-2);color:var(--text);outline:none;
+  }
+  .field input:focus { border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft); }
+  .modal-note { color:var(--muted);font-size:11px;line-height:1.5;margin:12px 0 18px; }
+  .modal-actions { display:flex;justify-content:flex-end;gap:9px; }
+  .modal-actions .primary { min-width:0;padding:11px 17px;font-size:13px; }
+  .modal-actions .secondary { padding:10px 16px; }
+  button:focus-visible,input:focus-visible { outline:3px solid var(--accent);outline-offset:3px; }
+  @keyframes rise { from { opacity:0;transform:translateY(13px); } to { opacity:1;transform:translateY(0); } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 12px var(--accent-soft); } }
+  .dial.is-running { animation:pulse 2.8s ease-in-out infinite; }
+  @media(max-width:560px) {
+    .shell { width:min(100% - 26px,1040px);padding-top:18px; }
+    main { padding-top:43px; }
+    .app-card { padding:25px 17px 22px;border-radius:23px; }
+    .dial { width:224px;height:224px; }
+    .time { font-size:40px; }
+    .stats { gap:8px; }
+    .stat { padding:15px 8px;border-radius:15px; }
+    .stat strong { font-size:19px; }
+    .below { align-items:flex-start;flex-direction:column; }
+    footer { margin-top:36px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v10"/><path d="M5.6 5.6a9 9 0 1 0 12.8 0"/></svg>
+      </span>
+      still<span style="color:var(--accent)">.</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch to light theme" title="Toggle theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">A little more uninterrupted time</div>
+      <h1>Keep your screen awake.</h1>
+      <p>No downloads. No fuss. Just focus on what matters.</p>
+    </section>
+
+    <section class="app-card" aria-label="Screen awake controls">
+      <div class="duration-label">Choose a session length</div>
+      <div class="presets" role="group" aria-label="Duration presets">
+        <button class="chip active" data-minutes="30">30 min</button>
+        <button class="chip" data-minutes="60">1 hour</button>
+        <button class="chip" data-minutes="120">2 hours</button>
+        <button class="chip" id="customBtn">Custom</button>
+      </div>
+
+      <div class="dial-wrap">
+        <div class="dial" id="dial" style="--progress:0%">
+          <div class="dial-content">
+            <div class="time" id="timeDisplay" aria-live="off">30:00</div>
+            <div class="state" id="stateLabel"><span class="dot"></span>Ready when you are</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <button class="primary" id="startBtn">Keep screen awake</button>
+        <div class="action-row">
+          <button class="secondary" id="stopBtn" disabled>End session</button>
+          <button class="secondary" id="resetBtn">Reset timer</button>
+        </div>
+      </div>
+      <p class="hint" id="hint" role="status">Your screen will stay awake while this page is active.</p>
+    </section>
+
+    <section class="stats" aria-label="Usage statistics">
+      <div class="stat"><strong id="todayStat">0m</strong><span>Today</span></div>
+      <div class="stat"><strong id="weekStat">0m</strong><span>This week</span></div>
+      <div class="stat"><strong id="sessionsStat">0</strong><span>Sessions</span></div>
+    </section>
+
+    <div class="below">
+      <label class="sound-toggle">
+        <input type="checkbox" id="soundToggle" checked>
+        <span class="switch" aria-hidden="true"></span>
+        <span>Sound notifications</span>
+      </label>
+      <span>Usage stays on this device</span>
+    </div>
+  </main>
+  <footer>
+    still. uses your browser's Screen Wake Lock API.<br>
+    Keep this tab open. Your browser may release the lock when the page is hidden.
+  </footer>
+</div>
+
+<dialog id="durationDialog" aria-labelledby="dialogTitle">
+  <div class="modal-head">
+    <h2 id="dialogTitle">Set a custom session</h2>
+    <button class="icon-btn" id="closeDialog" aria-label="Close dialog" style="width:34px;height:34px">✕</button>
+  </div>
+  <form class="modal-body" id="durationForm">
+    <div class="duration-inputs">
+      <div class="field">
+        <label class="field-label" for="hoursInput">Hours</label>
+        <input id="hoursInput" type="number" min="0" max="23" value="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label class="field-label" for="minutesInput">Minutes</label>
+        <input id="minutesInput" type="number" min="0" max="59" value="0" inputmode="numeric">
+      </div>
+    </div>
+    <p class="modal-note">Choose between 1 minute and 24 hours. You can end the session at any time.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="cancelDialog">Cancel</button>
+      <button type="submit" class="primary">Save duration</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = "still-app-v1";
+  const defaults = { theme: "dark", sound: true, stats: {}, sessions: 0 };
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+  const data = { ...defaults, ...saved, stats: saved.stats || {} };
+
+  let selectedSeconds = 1800;
+  let remainingSeconds = selectedSeconds;
+  let wakeLock = null;
+  let sessionActive = false;
+  let endAt = 0;
+  let ticker = null;
+  let lastStatAt = 0;
+  let notified = new Set();
+  let audioContext = null;
+  let toastTimeout;
+
+  const presets = [...document.querySelectorAll("[data-minutes]")];
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+  }
+  function dateKey(date = new Date()) {
+    const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,"0"), d = String(date.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
+  function parseDate(key) {
+    const [y,m,d] = key.split("-").map(Number);
+    return new Date(y,m-1,d);
+  }
+  function formatTime(total) {
+    total = Math.max(0, Math.ceil(total));
+    const h = Math.floor(total/3600), m = Math.floor((total%3600)/60), s = total%60;
+    return h ? `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  }
+  function compactTime(seconds) {
+    const mins = Math.floor(seconds/60), h = Math.floor(mins/60), m = mins%60;
+    return h ? `${h}h ${m}m` : `${mins}m`;
+  }
+  function updateStats() {
+    const today = data.stats[dateKey()] || 0;
+    const now = new Date(), monday = new Date(now);
+    monday.setHours(0,0,0,0);
+    monday.setDate(now.getDate() - ((now.getDay()+6)%7));
+    let week = 0;
+    for (const [key, seconds] of Object.entries(data.stats)) {
+      const d = parseDate(key);
+      if (d >= monday && d <= now) week += Number(seconds) || 0;
+    }
+    $("todayStat").textContent = compactTime(today);
+    $("weekStat").textContent = compactTime(week);
+    $("sessionsStat").textContent = data.sessions;
+  }
+  function updateDisplay() {
+    $("timeDisplay").textContent = formatTime(remainingSeconds);
+    const progress = sessionActive ? ((selectedSeconds-remainingSeconds)/selectedSeconds)*100 : 0;
+    $("dial").style.setProperty("--progress", `${Math.min(100,Math.max(0,progress))}%`);
+    $("dial").classList.toggle("is-running", sessionActive);
+    $("stateLabel").classList.toggle("running", sessionActive);
+    $("stateLabel").innerHTML = `<span class="dot"></span>${sessionActive ? "Screen is being kept awake" : "Ready when you are"}`;
+    $("startBtn").textContent = sessionActive ? "Session in progress" : "Keep screen awake";
+    $("startBtn").disabled = sessionActive;
+    $("stopBtn").disabled = !sessionActive;
+    $("hint").textContent = sessionActive
+      ? "Stay on this page for the most reliable wake lock."
+      : "Your screen will stay awake while this page is active.";
+  }
+  function setDuration(seconds, selectedButton) {
+    if (sessionActive) return;
+    selectedSeconds = seconds;
+    remainingSeconds = seconds;
+    presets.forEach(b => b.classList.toggle("active", b === selectedButton));
+    $("customBtn").classList.toggle("active", selectedButton === $("customBtn"));
+    updateDisplay();
+  }
+  function showToast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => $("toast").classList.remove("show"), 3200);
+  }
+  function playTone(kind = "soft") {
+    if (!data.sound) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioContext ||= new AudioCtx();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const notes = kind === "finish" ? [660, 880, 1046] : [660, 880];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const start = audioContext.currentTime + index * .16;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.exponentialRampToValueAtTime(.12, start + .025);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + .22);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + .24);
+      });
+    } catch (error) { console.debug("Audio notification unavailable", error); }
+  }
+  function addUsage(seconds) {
+    if (seconds <= 0) return;
+    const key = dateKey();
+    data.stats[key] = (Number(data.stats[key]) || 0) + seconds;
+    persist();
+    updateStats();
+  }
+  function tick() {
+    if (!sessionActive) return;
+    const now = Date.now();
+    const elapsed = Math.max(0, Math.floor((now-lastStatAt)/1000));
+    if (elapsed) { addUsage(elapsed); lastStatAt += elapsed*1000; }
+    remainingSeconds = Math.max(0, Math.ceil((endAt-now)/1000));
+
+    [300,60].forEach(mark => {
+      if (remainingSeconds <= mark && remainingSeconds > 0 && !notified.has(mark)) {
+        notified.add(mark);
+        playTone("soft");
+        showToast(mark === 300 ? "5 minutes remaining" : "1 minute remaining");
+      }
+    });
+    updateDisplay();
+    if (remainingSeconds <= 0) finishSession(true);
+  }
+  async function requestLock() {
+    if (!("wakeLock" in navigator)) {
+      showToast("Screen Wake Lock isn't supported in this browser. Try a recent version of Chrome or Edge.");
+      return false;
+    }
+    if (document.visibilityState !== "visible") {
+      showToast("Bring this tab to the front, then start again.");
+      return false;
+    }
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+      return true;
+    } catch (error) {
+      showToast(error.name === "NotAllowedError" ? "The browser denied the wake lock. Check your browser or device settings." : `Couldn't activate screen wake lock: ${error.message}`);
+      return false;
+    }
+  }
+  async function startSession() {
+    if (sessionActive) return;
+    // A user gesture is required by some browsers to unlock audio.
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (data.sound && AudioCtx) { audioContext ||= new AudioCtx(); if (audioContext.state === "suspended") await audioContext.resume(); }
+    } catch {}
+    if (!await requestLock()) return;
+    sessionActive = true;
+    endAt = Date.now() + remainingSeconds*1000;
+    lastStatAt = Date.now();
+    notified = new Set();
+    data.sessions += 1;
+    persist();
+    updateStats();
+    ticker = setInterval(tick, 500);
+    playTone("soft");
+    updateDisplay();
+    showToast("You're all set. Screen wake lock is active.");
+  }
+  async function finishSession(completed = false) {
+    if (!sessionActive) return;
+    // Capture the final partial second before stopping.
+    const now = Date.now();
+    const elapsed = Math.max(0, Math.floor((now-lastStatAt)/1000));
+    addUsage(elapsed);
+    sessionActive = false;
+    clearInterval(ticker);
+    ticker = null;
+    if (wakeLock) {
+      try { await wakeLock.release(); } catch {}
+      wakeLock = null;
+    }
+    remainingSeconds = completed ? 0 : selectedSeconds;
+    updateDisplay();
+    if (completed) {
+      playTone("finish");
+      showToast("Session complete. Your screen can sleep normally now.");
+    } else {
+      showToast("Session ended.");
+    }
+  }
+  function resetTimer() {
+    if (sessionActive) return;
+    remainingSeconds = selectedSeconds;
+    updateDisplay();
+  }
+
+  presets.forEach(button => button.addEventListener("click", () => setDuration(Number(button.dataset.minutes)*60, button)));
+  $("customBtn").addEventListener("click", () => {
+    if (sessionActive) return;
+    const dialog = $("durationDialog");
+    $("hoursInput").value = Math.floor(selectedSeconds/3600);
+    $("minutesInput").value = Math.floor((selectedSeconds%3600)/60);
+    dialog.showModal();
+    $("hoursInput").focus();
+  });
+  function closeDialog() { $("durationDialog").close(); }
+  $("closeDialog").addEventListener("click", closeDialog);
+  $("cancelDialog").addEventListener("click", closeDialog);
+  $("durationForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const hours = Number($("hoursInput").value);
+    const minutes = Number($("minutesInput").value);
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || hours*60+minutes < 1) {
+      showToast("Enter a duration between 1 minute and 24 hours.");
+      return;
+    }
+    setDuration((hours*60+minutes)*60, $("customBtn"));
+    closeDialog();
+  });
+  $("startBtn").addEventListener("click", startSession);
+  $("stopBtn").addEventListener("click", () => finishSession(false));
+  $("resetBtn").addEventListener("click", resetTimer);
+
+  $("themeBtn").addEventListener("click", () => {
+    data.theme = data.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    persist();
+  });
+  function applyTheme() {
+    document.documentElement.dataset.theme = data.theme;
+    $("themeIcon").innerHTML = data.theme === "dark"
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+      : '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>';
+    $("themeBtn").setAttribute("aria-label", data.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    document.querySelector('meta[name="theme-color"]').content = data.theme === "dark" ? "#10131d" : "#f4f5fa";
+  }
+  $("soundToggle").checked = data.sound;
+  $("soundToggle").addEventListener("change", event => {
+    data.sound = event.target.checked;
+    persist();
+    showToast(data.sound ? "Sound notifications enabled." : "Sound notifications muted.");
+  });
+
+  document.addEventListener("visibilitychange", async () => {
+    if (!sessionActive) return;
+    if (document.visibilityState === "visible" && !wakeLock) {
+      const ok = await requestLock();
+      if (ok) showToast("Screen wake lock restored.");
+      else showToast("Wake lock couldn't be restored. Check this tab.");
+    }
+    // Recalculate elapsed time after a background interval was throttled.
+    tick();
+  });
+  window.addEventListener("pagehide", () => {
+    // Browser releases wake locks when the document is discarded.
+    if (sessionActive) {
+      const elapsed = Math.max(0, Math.floor((Date.now()-lastStatAt)/1000));
+      if (elapsed) addUsage(elapsed);
+      lastStatAt = Date.now();
+    }
+  });
+
+  applyTheme();
+  updateStats();
+  updateDisplay();
+})();
+</script>
+</body>
+</html>
