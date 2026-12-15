@@ -6,7 +6,8 @@ Keep your screen awake while reading, presenting, downloading, monitoring tasks,
 
 ## ✨ Features
 
-- **Custom Timer:** Set a duration from 1 minute to 24 hours.
+- **Flexible Timer:** Choose a preset, set a custom duration from 1 minute to 24 hours, or run without a time limit.
+- **Unlimited Sessions:** Keep the screen awake indefinitely without countdowns, completion alerts, or timer notifications.
 - **Animated Countdown:** Beautiful circular countdown with smooth animations.
 - **Screen Wake Lock:** Uses the browser Wake Lock API to prevent the screen from sleeping.
 - **Sound Notifications:** Audio alerts at 5 minutes, 1 minute, and timer completion.
@@ -71,10 +72,10 @@ The Screen Wake Lock API requires a supported browser and a secure context (HTTP
 ## 📸 Usage
 
 1. Open the website.
-2. Start the timer or choose a custom duration.
+2. Start the timer, choose a custom duration, or select Unlimited.
 3. Keep the browser tab open.
 4. The application requests a screen wake lock.
-5. Receive sound notifications as the timer approaches completion.
+5. Receive sound notifications as a finite timer approaches completion.
 
 ## 🔐 Privacy
 
