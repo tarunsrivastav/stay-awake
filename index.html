@@ -192,10 +192,10 @@
     <section class="app-card" aria-label="Screen awake controls">
       <div class="duration-label">Choose a session length</div>
       <div class="presets" role="group" aria-label="Duration presets">
-        <button class="chip active" data-minutes="30">30 min</button>
+        <button class="chip" data-minutes="30">30 min</button>
         <button class="chip" data-minutes="60">1 hour</button>
         <button class="chip" data-minutes="120">2 hours</button>
-        <button class="chip" data-unlimited>Unlimited</button>
+        <button class="chip active" data-unlimited>Unlimited</button>
         <button class="chip" id="customBtn">Custom</button>
       </div>
 
@@ -277,7 +277,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
   const data = { ...defaults, ...saved, stats: saved.stats || {} };
 
-  let selectedSeconds = 1800;
+  let selectedSeconds = null;
   let remainingSeconds = selectedSeconds;
   let wakeLock = null;
   let sessionActive = false;
