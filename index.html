@@ -337,6 +337,7 @@
     $("playBtn").setAttribute("aria-label", sessionActive ? "Timer running" : "Start timer");
     $("playBtn").title = sessionActive ? "Timer running" : "Start timer";
     $("stopBtn").disabled = !sessionActive;
+    $("resetBtn").disabled = sessionActive || remainingSeconds === selectedSeconds;
     $("hint").textContent = sessionActive
       ? "Stay on this page for the most reliable wake lock."
       : "Your screen will stay awake while this page is active.";
@@ -460,7 +461,7 @@
       try { await wakeLock.release(); } catch {}
       wakeLock = null;
     }
-    remainingSeconds = completed ? 0 : selectedSeconds;
+    if (completed) remainingSeconds = 0;
     updateDisplay();
     if (completed) {
       playTone("finish");
