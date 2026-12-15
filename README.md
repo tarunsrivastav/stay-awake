@@ -6,11 +6,11 @@ Keep your screen awake while reading, presenting, downloading, monitoring tasks,
 
 ## ✨ Features
 
-- **Flexible Timer:** Choose a preset, set a custom duration from 1 minute to 24 hours, or run without a time limit. Unlimited is selected by default.
-- **Unlimited Sessions:** Keep the screen awake indefinitely without countdowns, completion alerts, or timer notifications.
-- **Dial Controls:** Start a session with the play button inside the timer dial.
+- **Automatic Unlimited Timer:** An unlimited session starts automatically when the page opens.
+- **Flexible Timer:** Choose a preset or set a custom duration from 1 minute to 24 hours after ending the automatic session.
+- **Dial Controls:** Use the play button inside the timer dial if the browser requires a user gesture to activate the wake lock.
 - **Screen Wake Lock:** Uses the browser Wake Lock API to prevent the screen from sleeping.
-- **Sound Notifications:** Audio alerts at 5 minutes, 1 minute, and timer completion.
+- **Sound Notifications:** Audio alerts at 5 minutes, 1 minute, and timer completion for finite timers.
 - **Dark & Light Themes:** Switch between themes.
 - **Session Controls:** Ending a session preserves the remaining time; Reset restores the selected duration and is available only when needed.
 - **Responsive Design:** Works on desktop, tablet, and mobile.
@@ -71,9 +71,9 @@ The Screen Wake Lock API requires a supported browser and a secure context (HTTP
 
 ## 📸 Usage
 
-1. Open the website. Unlimited is selected by default.
-2. Choose a preset or custom duration, or keep Unlimited selected.
-3. Press the play button inside the timer dial to start.
+1. Open the website. An Unlimited session starts automatically.
+2. If the browser requires interaction, press the play button inside the timer dial.
+3. End the automatic session to choose a preset or custom duration.
 4. Keep the browser tab open so the application can maintain the screen wake lock.
 5. End the session without losing its remaining time, or use Reset to restore the selected duration.
 6. Receive sound notifications as a finite timer approaches completion.
