@@ -186,6 +186,7 @@
         <button class="chip active" data-minutes="30">30 min</button>
         <button class="chip" data-minutes="60">1 hour</button>
         <button class="chip" data-minutes="120">2 hours</button>
+        <button class="chip" data-unlimited>Unlimited</button>
         <button class="chip" id="customBtn">Custom</button>
       </div>
 
@@ -276,7 +277,7 @@
   let audioContext = null;
   let toastTimeout;
 
-  const presets = [...document.querySelectorAll("[data-minutes]")];
+  const presets = [...document.querySelectorAll("[data-minutes], [data-unlimited]")];
 
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
@@ -313,8 +314,10 @@
     $("sessionsStat").textContent = data.sessions;
   }
   function updateDisplay() {
-    $("timeDisplay").textContent = formatTime(remainingSeconds);
-    const progress = sessionActive ? ((selectedSeconds-remainingSeconds)/selectedSeconds)*100 : 0;
+    $("timeDisplay").textContent = selectedSeconds === null ? "Unlimited" : formatTime(remainingSeconds);
+    const progress = sessionActive && selectedSeconds !== null
+      ? ((selectedSeconds-remainingSeconds)/selectedSeconds)*100
+      : 0;
     $("dial").style.setProperty("--progress", `${Math.min(100,Math.max(0,progress))}%`);
     $("dial").classList.toggle("is-running", sessionActive);
     $("stateLabel").classList.toggle("running", sessionActive);
@@ -376,12 +379,16 @@
     const now = Date.now();
     const elapsed = Math.max(0, Math.floor((now-lastStatAt)/1000));
     if (elapsed) { addUsage(elapsed); lastStatAt += elapsed*1000; }
+    if (selectedSeconds === null) {
+      updateDisplay();
+      return;
+    }
     remainingSeconds = Math.max(0, Math.ceil((endAt-now)/1000));
 
     [300,60].forEach(mark => {
       if (remainingSeconds <= mark && remainingSeconds > 0 && !notified.has(mark)) {
         notified.add(mark);
-        playTone("soft");
+        if (selectedSeconds !== null) playTone("soft");
         showToast(mark === 300 ? "5 minutes remaining" : "1 minute remaining");
       }
     });
@@ -415,7 +422,7 @@
     } catch {}
     if (!await requestLock()) return;
     sessionActive = true;
-    endAt = Date.now() + remainingSeconds*1000;
+    endAt = selectedSeconds === null ? 0 : Date.now() + remainingSeconds*1000;
     lastStatAt = Date.now();
     notified = new Set();
     data.sessions += 1;
@@ -454,7 +461,10 @@
     updateDisplay();
   }
 
-  presets.forEach(button => button.addEventListener("click", () => setDuration(Number(button.dataset.minutes)*60, button)));
+  presets.forEach(button => button.addEventListener("click", () => {
+    const seconds = button.hasAttribute("data-unlimited") ? null : Number(button.dataset.minutes)*60;
+    setDuration(seconds, button);
+  }));
   $("customBtn").addEventListener("click", () => {
     if (sessionActive) return;
     const dialog = $("durationDialog");
