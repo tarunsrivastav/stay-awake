@@ -82,6 +82,15 @@
   .state { margin-top:9px;color:var(--muted);font-size:13px; }
   .state .dot { display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin:0 6px 1px 0; }
   .state.running .dot { background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 15%,transparent); }
+  .play-btn {
+    width:48px;height:48px;margin:13px auto 0;border:0;border-radius:50%;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--accent),var(--accent-2));cursor:pointer;
+    box-shadow:0 8px 20px var(--accent-soft);transition:transform .2s,filter .2s,opacity .2s;
+  }
+  .play-btn:hover { transform:translateY(-2px) scale(1.04);filter:brightness(1.08); }
+  .play-btn:active { transform:scale(.96); }
+  .play-btn:disabled { opacity:.45;cursor:not-allowed;transform:none;filter:none; }
+  .play-btn svg { width:20px;height:20px;margin-left:2px; }
   .primary {
     min-width:190px;border:0;border-radius:15px;padding:15px 25px;
     color:#fff;background:linear-gradient(115deg,var(--accent),var(--accent-2));
@@ -195,12 +204,14 @@
           <div class="dial-content">
             <div class="time" id="timeDisplay" aria-live="off">30:00</div>
             <div class="state" id="stateLabel"><span class="dot"></span>Ready when you are</div>
+            <button class="play-btn" id="playBtn" type="button" aria-label="Start timer" title="Start timer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </button>
           </div>
         </div>
       </div>
 
       <div style="text-align:center">
-        <button class="primary" id="startBtn">Keep screen awake</button>
         <div class="action-row">
           <button class="secondary" id="stopBtn" disabled>End session</button>
           <button class="secondary" id="resetBtn">Reset timer</button>
@@ -322,8 +333,9 @@
     $("dial").classList.toggle("is-running", sessionActive);
     $("stateLabel").classList.toggle("running", sessionActive);
     $("stateLabel").innerHTML = `<span class="dot"></span>${sessionActive ? "Screen is being kept awake" : "Ready when you are"}`;
-    $("startBtn").textContent = sessionActive ? "Session in progress" : "Keep screen awake";
-    $("startBtn").disabled = sessionActive;
+    $("playBtn").disabled = sessionActive;
+    $("playBtn").setAttribute("aria-label", sessionActive ? "Timer running" : "Start timer");
+    $("playBtn").title = sessionActive ? "Timer running" : "Start timer";
     $("stopBtn").disabled = !sessionActive;
     $("hint").textContent = sessionActive
       ? "Stay on this page for the most reliable wake lock."
@@ -489,7 +501,7 @@
     setDuration((hours*60+minutes)*60, $("customBtn"));
     closeDialog();
   });
-  $("startBtn").addEventListener("click", startSession);
+  $("playBtn").addEventListener("click", startSession);
   $("stopBtn").addEventListener("click", () => finishSession(false));
   $("resetBtn").addEventListener("click", resetTimer);
 
