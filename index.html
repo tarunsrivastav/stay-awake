@@ -432,7 +432,6 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (data.sound && AudioCtx) { audioContext ||= new AudioCtx(); if (audioContext.state === "suspended") await audioContext.resume(); }
     } catch {}
-    if (!await requestLock()) return;
     sessionActive = true;
     endAt = selectedSeconds === null ? 0 : Date.now() + remainingSeconds*1000;
     lastStatAt = Date.now();
@@ -441,11 +440,12 @@
     persist();
     updateStats();
     ticker = setInterval(tick, 500);
+    updateDisplay();
+    if (!await requestLock()) return;
     if (selectedSeconds !== null) {
       playTone("soft");
       showToast("You're all set. Screen wake lock is active.");
     }
-    updateDisplay();
   }
   async function finishSession(completed = false) {
     if (!sessionActive) return;
