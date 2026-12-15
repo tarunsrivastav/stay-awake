@@ -195,7 +195,6 @@
         <button class="chip" data-minutes="30">30 min</button>
         <button class="chip" data-minutes="60">1 hour</button>
         <button class="chip" data-minutes="120">2 hours</button>
-        <button class="chip active" data-unlimited>Unlimited</button>
         <button class="chip" id="customBtn">Custom</button>
       </div>
 
@@ -288,7 +287,7 @@
   let audioContext = null;
   let toastTimeout;
 
-  const presets = [...document.querySelectorAll("[data-minutes], [data-unlimited]")];
+  const presets = [...document.querySelectorAll("[data-minutes]")];
 
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
@@ -476,10 +475,7 @@
     updateDisplay();
   }
 
-  presets.forEach(button => button.addEventListener("click", () => {
-    const seconds = button.hasAttribute("data-unlimited") ? null : Number(button.dataset.minutes)*60;
-    setDuration(seconds, button);
-  }));
+  presets.forEach(button => button.addEventListener("click", () => setDuration(Number(button.dataset.minutes)*60, button)));
   $("customBtn").addEventListener("click", () => {
     if (sessionActive) return;
     const dialog = $("durationDialog");
@@ -548,6 +544,7 @@
   applyTheme();
   updateStats();
   updateDisplay();
+  startSession();
 })();
 </script>
 </body>
